@@ -1923,7 +1923,11 @@ local function drawOptionsModal(lg, app)
 end
 
 -- ===================== ENTRY POINT =====================
-function Renderer.draw(app)
+function Renderer.selectPalette(app)
+    selectPalette(app)
+end
+
+function Renderer.draw(app, skipBackground)
     if not (love and love.graphics) then
         return
     end
@@ -1932,8 +1936,10 @@ function Renderer.draw(app)
     selectPalette(app)
     app:clearHitboxes()
 
-    -- Swirl background fills entire virtual viewport
-    Shaders.drawBackground(VW, VH)
+    -- Swirl background fills entire virtual viewport (unless already drawn full-window by main.lua)
+    if not skipBackground then
+        Shaders.drawBackground(VW, VH)
+    end
 
     local sx, sy = app.juice:getShakeOffset()
     lg.push()

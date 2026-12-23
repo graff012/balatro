@@ -12,6 +12,7 @@ function love.conf(t)
     t.window.resizable = true
     t.window.vsync = 1
     t.window.msaa = 4
-    t.window.highdpi = false
+    t.window.highdpi = true
+    t.window.usedpiscale = true
     t.window.fullscreen = false
 end
