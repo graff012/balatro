@@ -343,6 +343,10 @@ T.test("Main Menu -> Options modal (speed, CRT, HC, SFX, music) -> close", funct
     local prevSFX = liveApp.settings.sfxEnabled
     local prevMusic = liveApp.settings.musicEnabled
 
+    clickHitbox("opt_res", "720p")
+    T.eq(liveApp.settings.resolution, "720p")
+    clickHitbox("opt_res", "1080p")
+    T.eq(liveApp.settings.resolution, "1080p")
     clickHitbox("opt_speed", 2)
     T.eq(liveApp.settings.speed, 2)
     clickHitbox("opt_speed", 4)

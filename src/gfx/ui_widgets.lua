@@ -35,6 +35,19 @@ UI.COLORS = {
 }
 
 local fontCache = {}
+local fontScale = 1.0
+
+function UI.setFontScale(scale)
+    local q = math_floor(math_max(1.0, math_min(4.0, scale or 1.0)) * 4 + 0.5) / 4
+    if q ~= fontScale then
+        fontScale = q
+        fontCache = {}
+    end
+end
+
+function UI.getFontScale()
+    return fontScale
+end
 
 local function clamp(v, lo, hi)
     if v < lo then return lo end
@@ -68,7 +81,10 @@ function UI.getFont(size, bold)
         return cached
     end
     if love and love.graphics and love.graphics.newFont then
-        local ok, f = pcall(love.graphics.newFont, sz)
+        local ok, f = pcall(love.graphics.newFont, sz, "normal", fontScale)
+        if not (ok and f) then
+            ok, f = pcall(love.graphics.newFont, sz)
+        end
         if ok and f then
             f:setFilter("linear", "linear")
             fontCache[key] = f

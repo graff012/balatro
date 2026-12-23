@@ -24,12 +24,20 @@ local DRAG_THRESHOLD = 8
 
 local DEFAULT_SETTINGS = {
     speed = 1,
-    crtEnabled = true,
+    resolution = "1080p",
+    crtEnabled = false,
     sfxEnabled = true,
     musicEnabled = true,
     sfxVolume = 0.72,
     musicVolume = 0.34,
     highContrastSuits = false,
+}
+
+local RESOLUTION_PRESETS = {
+    ["720p"]  = { w = 1280, h = 720,  fullscreen = false },
+    ["1080p"] = { w = 1920, h = 1080, fullscreen = false },
+    ["1440p"] = { w = 2560, h = 1440, fullscreen = false },
+    ["full"]  = { w = 1920, h = 1080, fullscreen = true  },
 }
 
 local function clamp(v, lo, hi)
@@ -189,6 +197,32 @@ function Controller.new()
     self:checkSavedRun()
 
     return self
+end
+
+function Controller:applyDisplaySettings()
+    if not (love and love.window) then return end
+    local preset = RESOLUTION_PRESETS[self.settings.resolution]
+    if not preset then return end
+    if preset.fullscreen then
+        if love.window.setFullscreen then
+            pcall(love.window.setFullscreen, true, "desktop")
+        end
+    else
+        if love.window.setFullscreen then
+            pcall(love.window.setFullscreen, false)
+        end
+        if love.window.setMode then
+            pcall(love.window.setMode, preset.w, preset.h, {
+                resizable = true,
+                vsync = 1,
+                msaa = 4,
+                highdpi = true,
+                usedpiscale = true,
+                minwidth = 960,
+                minheight = 540,
+            })
+        end
+    end
 end
 
 function Controller:applyAudioSettings()
@@ -1116,6 +1150,11 @@ function Controller:handleClick(hb)
         self.runInfoTab = hb.id
 
     -- Options modal controls
+    elseif k == "opt_res" then
+        self.settings.resolution = hb.id
+        self:applyDisplaySettings()
+        Synth.play("button", 1.08, 0.8)
+        self:saveSettings()
     elseif k == "opt_speed" then
         self.settings.speed = hb.id
         Synth.play("button", 0.9 + (hb.id == 4 and 0.35 or (hb.id == 2 and 0.15 or 0)), 0.75)

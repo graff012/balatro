@@ -3,6 +3,7 @@ local Controller = require("src.game.controller")
 local Renderer = require("src.game.renderer")
 local Shaders = require("src.gfx.shaders")
 local Synth = require("src.audio.synth")
+local UI = require("src.gfx.ui_widgets")
 
 local VW = Controller.VIRTUAL_W
 local VH = Controller.VIRTUAL_H
@@ -29,6 +30,10 @@ local function updateViewport(winW, winH)
     viewport.h = drawH
     viewport.x = (winW - drawW) * 0.5
     viewport.y = (winH - drawH) * 0.5
+    if UI and UI.setFontScale then
+        local dpi = (love and love.graphics and love.graphics.getDPIScale and love.graphics.getDPIScale()) or 1
+        UI.setFontScale(scale * dpi)
+    end
 end
 
 local function syncViewport()
@@ -63,7 +68,10 @@ local function ensureCanvas(w, h)
     if canvas and canvas.release then
         pcall(canvas.release, canvas)
     end
-    local ok, cv = pcall(love.graphics.newCanvas, w, h)
+    local ok, cv = pcall(love.graphics.newCanvas, w, h, { msaa = 4 })
+    if not (ok and cv) then
+        ok, cv = pcall(love.graphics.newCanvas, w, h)
+    end
     if ok and cv then
         pcall(function()
             cv:setFilter("linear", "linear")
@@ -108,6 +116,9 @@ function love.load()
     Shaders.init()
     Synth.init()
     app = Controller.new()
+    if app.settings.resolution and app.settings.resolution ~= "1080p" then
+        app:applyDisplaySettings()
+    end
 
     syncViewport()
     ensureCanvas(viewport.winW, viewport.winH)
@@ -131,6 +142,13 @@ function love.draw()
     end
     local lg = love.graphics
     syncViewport()
+
+    if not app.settings.crtEnabled then
+        -- Direct native MSAA framebuffer draw: razor-sharp 1080p/1440p/4K with zero offscreen blur
+        lg.clear(0.02, 0.03, 0.04, 1)
+        renderFullScene(lg)
+        return
+    end
 
     local winW = viewport.winW
     local winH = viewport.winH

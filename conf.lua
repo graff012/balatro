@@ -5,8 +5,8 @@ function love.conf(t)
 
     t.window.title = "BALATRO"
     t.window.icon = nil
-    t.window.width = 1280
-    t.window.height = 720
+    t.window.width = 1920
+    t.window.height = 1080
     t.window.minwidth = 960
     t.window.minheight = 540
     t.window.resizable = true

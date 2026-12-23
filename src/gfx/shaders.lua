@@ -69,7 +69,7 @@ extern vec2 u_resolution;
 
 vec4 effect(vec4 color, Image texture, vec2 texture_coords, vec2 screen_coords) {
     vec2 res = max(u_resolution, vec2(1.0));
-    float pixel_filter = 520.0;
+    float pixel_filter = 1080.0;
     float pixel_size = length(res) / pixel_filter;
 
     vec2 uv = (floor(screen_coords / max(pixel_size, 1.0)) * max(pixel_size, 1.0) - 0.5 * res) / length(res);
@@ -124,40 +124,26 @@ vec4 effect(vec4 color, Image texture, vec2 texture_coords, vec2 screen_coords) 
     // Subtle barrel curvature
     vec2 centered = uv - 0.5;
     float dist2 = dot(centered, centered);
-    vec2 warped = uv + centered * dist2 * (0.045 * amt);
+    vec2 warped = uv + centered * dist2 * (0.024 * amt);
 
     if (warped.x < 0.0 || warped.x > 1.0 || warped.y < 0.0 || warped.y > 1.0) {
         return vec4(0.0, 0.0, 0.0, 1.0);
     }
 
-    // Faint RGB phosphor fringe
-    float chroma = (0.0012 + dist2 * 0.0022) * amt;
+    // Crisp subtle RGB phosphor fringe (no heavy blur so 1080p+ text stays razor sharp)
+    float chroma = (0.0005 + dist2 * 0.0011) * amt;
     float r = Texel(texture, warped + vec2(chroma, 0.0)).r;
     float g = Texel(texture, warped).g;
     float b = Texel(texture, warped - vec2(chroma, 0.0)).b;
     vec3 col = vec3(r, g, b);
 
-    // Subtle soft bloom from neighboring pixels
-    vec2 texel = 1.0 / max(u_resolution, vec2(1.0));
-    vec3 blur = (
-        Texel(texture, warped + vec2(texel.x, 0.0)).rgb +
-        Texel(texture, warped - vec2(texel.x, 0.0)).rgb +
-        Texel(texture, warped + vec2(0.0, texel.y)).rgb +
-        Texel(texture, warped - vec2(0.0, texel.y)).rgb
-    ) * 0.25;
-    col = mix(col, max(col, blur * 1.06), 0.35 * amt);
+    // Fine scanlines
+    float scan = sin(warped.y * max(u_resolution.y, 480.0) * 3.14159265);
+    col *= 1.0 - (0.045 * amt) * (0.5 + 0.5 * scan);
 
-    // Scanlines
-    float scan = sin(warped.y * max(u_resolution.y, 240.0) * 3.14159265);
-    col *= 1.0 - (0.065 * amt) * (0.5 + 0.5 * scan);
-
-    // Moving gentle refresh shimmer
-    float roll = 0.5 + 0.5 * sin(warped.y * 8.0 - u_time * 1.8);
-    col += vec3(0.012 * amt * roll);
-
-    // Vignette
-    float vig = 1.0 - smoothstep(0.28, 0.82, length(centered * vec2(1.0, 1.08)));
-    col *= mix(1.0 - 0.26 * amt, 1.03, vig);
+    // Subtle vignette
+    float vig = 1.0 - smoothstep(0.35, 0.88, length(centered * vec2(1.0, 1.06)));
+    col *= mix(1.0 - 0.18 * amt, 1.02, vig);
 
     return vec4(clamp(col, 0.0, 1.0), 1.0) * color;
 }

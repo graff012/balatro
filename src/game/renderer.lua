@@ -1590,8 +1590,9 @@ end
 
 -- ===================== MODALS =====================
 local function drawModalBackdrop(lg, app, w, h)
-    lg.setColor(0.02, 0.03, 0.06, 0.72)
-    lg.rectangle("fill", 0, 0, VW, VH)
+    -- Cover entire widescreen/ultrawide canvas cleanly without hard edge strips
+    lg.setColor(0.02, 0.03, 0.06, 0.48)
+    lg.rectangle("fill", -2400, -2400, VW + 4800, VH + 4800)
     -- Swallows clicks behind modal
     app:addHitbox({ kind = "modal_bg", id = "bg", rect = { x = 0, y = 0, w = VW, h = VH }, priority = 90 })
     local mx, my = (VW - w) * 0.5, (VH - h) * 0.5
@@ -1844,20 +1845,42 @@ local function drawDeckViewModal(lg, app, st)
 end
 
 local function drawOptionsModal(lg, app)
-    local mw, mh = 540, 504
+    local mw, mh = 560, 558
     local mx, my = drawModalBackdrop(lg, app, mw, mh)
-    UI.drawPanel(mx, my, mw, mh, { 0.11, 0.14, 0.17, 0.98 }, UI.COLORS.orange, 16, 7)
+    UI.drawPanel(mx, my, mw, mh, { 0.11, 0.14, 0.17, 0.96 }, UI.COLORS.orange, 16, 7)
     drawCenteredShadowedText(lg, "OPTIONS", mx + mw * 0.5, my + 34, UI.getFont(28, true), UI.COLORS.gold, 0.55)
 
     local closeRect = { x = mx + mw - 50, y = my + 16, w = 34, h = 34 }
     UI.drawButton(closeRect, "X", { color = UI.COLORS.red, fontSize = 15, shadowOffset = 3, mouseX = app.mouseX, mouseY = app.mouseY })
     app:addHitbox({ kind = "modal_close", id = "close", rect = closeRect, priority = 100 })
 
+    -- Resolution row
+    local resY = my + 78
+    drawShadowedText(lg, "Resolution", mx + 38, resY + 10, UI.getFont(16, true), UI.COLORS.cream, 0.35)
+    local resOpts = {
+        { id = "720p",  label = "720p" },
+        { id = "1080p", label = "1080p" },
+        { id = "1440p", label = "1440p" },
+        { id = "full",  label = "FULL" },
+    }
+    for i, ro in ipairs(resOpts) do
+        local rr = { x = mx + 206 + (i - 1) * 80, y = resY, w = 72, h = 38 }
+        UI.drawButton(rr, ro.label, {
+            color = UI.COLORS.green,
+            active = (app.settings.resolution == ro.id),
+            fontSize = 13,
+            shadowOffset = 3,
+            mouseX = app.mouseX,
+            mouseY = app.mouseY,
+        })
+        app:addHitbox({ kind = "opt_res", id = ro.id, rect = rr, priority = 99 })
+    end
+
     -- Game Speed row
-    local ry = my + 84
-    drawShadowedText(lg, "Game Speed", mx + 44, ry + 10, UI.getFont(16, true), UI.COLORS.cream, 0.35)
+    local ry = resY + 52
+    drawShadowedText(lg, "Game Speed", mx + 38, ry + 10, UI.getFont(16, true), UI.COLORS.cream, 0.35)
     for i, sp in ipairs({ 1, 2, 4 }) do
-        local sr = { x = mx + 250 + (i - 1) * 82, y = ry, w = 72, h = 38 }
+        local sr = { x = mx + 266 + (i - 1) * 86, y = ry, w = 76, h = 38 }
         UI.drawButton(sr, tostring(sp) .. "X", {
             color = UI.COLORS.blue,
             active = (app.settings.speed == sp),
@@ -1871,8 +1894,8 @@ local function drawOptionsModal(lg, app)
 
     -- Toggles
     local function drawToggle(label, on, kind, yPos, color)
-        drawShadowedText(lg, label, mx + 44, yPos + 10, UI.getFont(16, true), UI.COLORS.cream, 0.35)
-        local r = { x = mx + 320, y = yPos, w = 176, h = 38 }
+        drawShadowedText(lg, label, mx + 38, yPos + 10, UI.getFont(16, true), UI.COLORS.cream, 0.35)
+        local r = { x = mx + 338, y = yPos, w = 180, h = 38 }
         UI.drawButton(r, on and "ENABLED" or "OFF", {
             color = on and color or { 0.28, 0.32, 0.36, 1 },
             fontSize = 14,
@@ -1890,12 +1913,12 @@ local function drawOptionsModal(lg, app)
 
     -- Volume steppers
     local function drawVolRow(label, vol, kind, yPos)
-        drawShadowedText(lg, label, mx + 64, yPos + 6, UI.getFont(13, false), UI.COLORS.muted, 0.25)
-        local minusR = { x = mx + 296, y = yPos, w = 36, h = 28 }
-        local plusR = { x = mx + 460, y = yPos, w = 36, h = 28 }
+        drawShadowedText(lg, label, mx + 58, yPos + 6, UI.getFont(13, false), UI.COLORS.muted, 0.25)
+        local minusR = { x = mx + 314, y = yPos, w = 36, h = 28 }
+        local plusR = { x = mx + 482, y = yPos, w = 36, h = 28 }
         UI.drawButton(minusR, "-", { color = UI.COLORS.panelLight, fontSize = 16, shadowOffset = 2, mouseX = app.mouseX, mouseY = app.mouseY })
         UI.drawButton(plusR, "+", { color = UI.COLORS.panelLight, fontSize = 16, shadowOffset = 2, mouseX = app.mouseX, mouseY = app.mouseY })
-        UI.drawPill(mx + 340, yPos + 2, 112, 24, tostring(math_floor(vol * 100 + 0.5)) .. "%", { 0.08, 0.10, 0.13, 1 }, UI.COLORS.cream, 12)
+        UI.drawPill(mx + 358, yPos + 2, 116, 24, tostring(math_floor(vol * 100 + 0.5)) .. "%", { 0.08, 0.10, 0.13, 1 }, UI.COLORS.cream, 12)
         app:addHitbox({ kind = kind, id = -0.1, rect = minusR, priority = 99 })
         app:addHitbox({ kind = kind, id = 0.1, rect = plusR, priority = 99 })
     end
@@ -1906,9 +1929,9 @@ local function drawOptionsModal(lg, app)
     -- Bottom action buttons
     local by = my + mh - 74
     if app.screen == "game" then
-        local r1 = { x = mx + 36, y = by, w = 148, h = 50 }
-        local r2 = { x = mx + 196, y = by, w = 148, h = 50 }
-        local r3 = { x = mx + 356, y = by, w = 148, h = 50 }
+        local r1 = { x = mx + 38, y = by, w = 152, h = 50 }
+        local r2 = { x = mx + 204, y = by, w = 152, h = 50 }
+        local r3 = { x = mx + 370, y = by, w = 152, h = 50 }
         UI.drawButton(r1, "RESUME", { color = UI.COLORS.green, fontSize = 15, mouseX = app.mouseX, mouseY = app.mouseY })
         UI.drawButton(r2, "NEW RUN", { color = UI.COLORS.blue, fontSize = 15, mouseX = app.mouseX, mouseY = app.mouseY })
         UI.drawButton(r3, "MAIN MENU", { color = UI.COLORS.red, fontSize = 14, mouseX = app.mouseX, mouseY = app.mouseY })
