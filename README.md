@@ -10,6 +10,7 @@ A faithful, Balatro-inspired roguelike poker deckbuilder built in **Lua / LÖVE2
 - **21 Tarot Cards**, **12 Planet Cards** (including secret Planet X, Ceres, and Eris), and **7 Spectral Cards**.
 - **10 Vouchers**, **9 Skip Tags**, and **8 Booster Pack templates** (Arcana, Celestial, Buffoon, Standard, Spectral).
 - **Seeded Runs & Endless Mode**: Custom or random seeds, deterministic Mulberry32 PRNG, auto-save/resume (`save_run.lua`), and post-Ante-8 Endless Mode.
+- **Mythic Trials Interactive Learning Path & Guide**: Click **LEARN** on the Main Menu to be guided through 5 interactive trials by 5 animated mythic creature mentors (*Jimbo the Trickster Imp*, *Sora the Kitsune*, *Bramble the Hoard Wyrm*, *Vesper the Astral Owl*, and *Kronos the Sphinx*), plus a visual **Mythic Guide** tab inside Run Info (`Tab`) with mini-card poker hand examples.
 - **Juicy Visuals & Audio**:
   - Dynamic swirling GLSL background shader that shifts palettes by phase (Menu, Blind, Boss, Shop, Booster Pack, Victory, Game Over).
   - Foil, Holographic, and Polychrome edition sheen shaders.

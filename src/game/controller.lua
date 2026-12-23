@@ -11,6 +11,7 @@ local saveMod = require("src.engine.save")
 local Synth = require("src.audio.synth")
 local Tween = require("src.gfx.tween")
 local UI = require("src.gfx.ui_widgets")
+local Tutorial = require("src.game.tutorial")
 
 local Controller = {}
 Controller.__index = Controller
@@ -31,6 +32,7 @@ local DEFAULT_SETTINGS = {
     sfxVolume = 0.72,
     musicVolume = 0.34,
     highContrastSuits = false,
+    tutorialCompleted = false,
 }
 
 local RESOLUTION_PRESETS = {
@@ -107,10 +109,11 @@ function Controller.new()
 
     self.screen = "menu" -- "menu" | "game"
     self.modal = nil     -- nil | "run_info" | "deck_view" | "options" | "deck_select"
-    self.runInfoTab = "hands" -- "hands" | "blinds"
+    self.runInfoTab = "hands" -- "hands" | "blinds" | "guide"
     self.selectedDeckId = "red"
     self.seedInput = ""
     self.seedFocused = false
+    self.tutorial = nil
 
     self.state = nil
     self.hasSave = false
@@ -729,6 +732,7 @@ function Controller:finishScoringNow()
         if outcome == "cashout" then
             Synth.play("level_up", 1.08, 0.95)
             self.juice:spawnSparks(760, 320, UI.COLORS.gold, 26)
+            Tutorial.onEvent(self, "cashout_ready")
         elseif outcome == "game_over" then
             Synth.play("gameover", 1.0, 0.95)
         else
@@ -820,6 +824,7 @@ function Controller:update(dt)
     self.anim.flameIntensity = Tween.damp(self.anim.flameIntensity, wantFlame, 8, dt)
 
     -- Update hover detection from hitboxes collected last frame
+    Tutorial.update(self, dt)
     self:updateHover()
 end
 
@@ -1032,6 +1037,7 @@ function Controller:mousereleased(x, y, button)
                     Synth.play(selected and "card_select" or "card_deselect", selected and 1.05 or 0.96, 0.85)
                     local ca = self.anim.cards[id]
                     if ca then ca.bounce = 0.45 end
+                    Tutorial.onEvent(self, "select_cards")
                 else
                     Synth.play("nope", 1.15, 0.55)
                 end
@@ -1110,6 +1116,9 @@ function Controller:handleClick(hb)
     if k == "menu_play" then
         Synth.play("button", 1.05, 0.85)
         self.modal = "deck_select"
+    elseif k == "menu_learn" then
+        Synth.play("level_up", 1.05, 0.85)
+        Tutorial.start(self)
     elseif k == "menu_continue" then
         Synth.play("button", 1.0, 0.85)
         if not self:loadRun() then
@@ -1124,6 +1133,13 @@ function Controller:handleClick(hb)
         if love and love.event and love.event.quit then
             love.event.quit()
         end
+
+    elseif k == "tutorial_next" then
+        Tutorial.advanceNext(self)
+    elseif k == "tutorial_skip" then
+        Tutorial.skip(self)
+    elseif k == "tutorial_finish" then
+        Tutorial.finish(self)
 
     -- Modal controls
     elseif k == "modal_close" then
@@ -1189,10 +1205,15 @@ function Controller:handleClick(hb)
         self:saveSettings()
     elseif k == "opt_new_run" then
         Synth.play("button", 1.0, 0.85)
+        self.tutorial = nil
         self.modal = "deck_select"
+    elseif k == "opt_learn" then
+        Synth.play("level_up", 1.05, 0.85)
+        Tutorial.start(self)
     elseif k == "opt_main_menu" then
         Synth.play("button", 0.95, 0.8)
         self:saveRun()
+        self.tutorial = nil
         self.modal = nil
         self.screen = "menu"
         self.selectedJokerId = nil
@@ -1270,6 +1291,7 @@ function Controller:handleClick(hb)
             self.selectedJokerId = nil
             self.selectedConsId = nil
             Synth.play("card_deal", 1.0, 0.95)
+            Tutorial.onEvent(self, "blind_select")
             self:saveRun()
         else
             Synth.play("nope", 1.0, 0.8)
@@ -1292,6 +1314,7 @@ function Controller:handleClick(hb)
         if ok then
             self.selectedJokerId = nil
             self.selectedConsId = nil
+            Tutorial.onEvent(self, "play_hand")
             self:startScoringAnim(res)
         else
             Synth.play("nope", 1.0, 0.85)
@@ -1301,6 +1324,7 @@ function Controller:handleClick(hb)
         local ok, err = stateMod.discardSelected(st)
         if ok then
             Synth.play("card_deal", 0.82, 0.85)
+            Tutorial.onEvent(self, "discard")
             self:saveRun()
         else
             Synth.play("nope", 1.0, 0.85)
@@ -1324,6 +1348,7 @@ function Controller:handleClick(hb)
             if outcome == "victory" then
                 Synth.play("victory", 1.0, 1.0)
             end
+            Tutorial.onEvent(self, "cashout_collect")
             self:saveRun()
         end
 
@@ -1334,6 +1359,7 @@ function Controller:handleClick(hb)
             Synth.play("coin", 1.05, 0.95)
             self.juice:spawnSparks(self.mouseX, self.mouseY, UI.COLORS.gold, 12)
             self:showToast(st.lastMessage or "Bought!", UI.COLORS.green)
+            Tutorial.onEvent(self, "buy_joker")
             self:saveRun()
         else
             Synth.play("nope", 1.0, 0.85)
@@ -1378,6 +1404,7 @@ function Controller:handleClick(hb)
             self.selectedJokerId = nil
             self.selectedConsId = nil
             Synth.play("button", 1.08, 0.85)
+            Tutorial.onEvent(self, "leave_shop")
             self:saveRun()
         end
 
@@ -1515,6 +1542,7 @@ function Controller:keypressed(key)
                     Synth.play(sel and "card_select" or "card_deselect", sel and 1.05 or 0.96, 0.8)
                     local ca = self.anim.cards[cid]
                     if ca then ca.bounce = 0.45 end
+                    Tutorial.onEvent(self, "select_cards")
                 else
                     Synth.play("nope", 1.15, 0.55)
                 end

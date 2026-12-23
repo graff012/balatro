@@ -641,6 +641,157 @@ T.test("Victory screen -> Continue Endless, and Game Over screen -> New Run", fu
     frame()
 end)
 
+T.test("Mythic Trials Learning Path (all 5 mentors / 11 steps) & Mythic Guide tab", function()
+    local Tutorial = require("src.game.tutorial")
+
+    -- Return to main menu to verify LEARN button
+    liveApp.screen = "menu"
+    liveApp.modal = nil
+    liveApp.settings.tutorialCompleted = false
+    frame()
+
+    -- Verify every creature draws cleanly across normal and blinking times
+    for _, cid in ipairs(Tutorial.CREATURE_ORDER) do
+        Tutorial.drawCreature(cid, 120, 120, 72, 0.25)
+        Tutorial.drawCreature(cid, 120, 120, 72, 3.70)
+    end
+    T.eq(gfxState.pushCount, gfxState.popCount, "Unbalanced push/pop in Tutorial.drawCreature")
+
+    -- 1. Click LEARN on Main Menu -> Trial 1 Step 1 (Jimbo)
+    clickHitbox("menu_learn")
+    T.eq(liveApp.screen, "game")
+    T.eq(liveApp.state.seed, "MYTHIC01")
+    T.eq(liveApp.state.money, 12)
+    T.assert(liveApp.tutorial ~= nil and liveApp.tutorial.active)
+    T.eq(liveApp.tutorial.stepIndex, 1)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "welcome_blind")
+
+    -- 2. Select Small Blind directly through tutorial overlay -> Step 2
+    clickHitbox("blind_select", "small")
+    T.eq(liveApp.state.phase, "playing")
+    T.eq(liveApp.tutorial.stepIndex, 2)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "explain_select")
+
+    -- Let hand cards animate into place
+    for _ = 1, 20 do frame(0.05) end
+
+    -- 3. Select 2 hand cards -> Step 3
+    clickHitbox("hand_card", liveApp.state.hand[1].id)
+    T.eq(liveApp.tutorial.stepIndex, 2)
+    clickHitbox("hand_card", liveApp.state.hand[2].id)
+    T.eq(liveApp.tutorial.stepIndex, 3)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "explain_score")
+
+    -- 4. Play hand (keep target high so Sora's discard step plays out) -> Step 4
+    liveApp.state.roundTarget = 99999
+    clickHitbox("btn_play_hand")
+    T.eq(liveApp.tutorial.stepIndex, 4)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "kitsune_discard")
+    local guard = 0
+    while liveApp.state.phase == "scoring" and guard < 40 do
+        love.keypressed("space")
+        frame(0.05)
+        guard = guard + 1
+    end
+    T.eq(liveApp.state.phase, "playing")
+    T.eq(liveApp.tutorial.stepIndex, 4)
+
+    -- 5. Select card & Discard -> Step 5
+    for _ = 1, 20 do frame(0.05) end
+    clickHitbox("hand_card", liveApp.state.hand[1].id)
+    clickHitbox("btn_discard")
+    T.eq(liveApp.tutorial.stepIndex, 5)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "kitsune_finish")
+
+    -- 6. Beat the blind -> Step 6 (Bramble Cashout)
+    liveApp.state.roundTarget = 10
+    for _ = 1, 15 do frame(0.05) end
+    clickHitbox("hand_card", liveApp.state.hand[1].id)
+    clickHitbox("hand_card", liveApp.state.hand[2].id)
+    clickHitbox("btn_play_hand")
+    guard = 0
+    while liveApp.state.phase == "scoring" and guard < 40 do
+        love.keypressed("space")
+        frame(0.05)
+        guard = guard + 1
+    end
+    T.eq(liveApp.state.phase, "cashout")
+    T.eq(liveApp.tutorial.stepIndex, 6)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "dragon_cashout")
+
+    -- 7. Click CASH OUT -> Step 7 (Vesper Shop)
+    clickHitbox("btn_cashout")
+    T.eq(liveApp.state.phase, "shop")
+    T.eq(liveApp.tutorial.stepIndex, 7)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "owl_shop")
+
+    -- Verify curated tutorial shop has affordable +Mult & ×Mult Jokers
+    local jollyItem, duoItem
+    for _, it in ipairs(liveApp.state.shop.items) do
+        if it.id == "si_tut_jolly" then jollyItem = it end
+        if it.id == "si_tut_duo" then duoItem = it end
+    end
+    T.assert(jollyItem ~= nil and jollyItem.cost == 3, "tutorial shop missing affordable Jolly Joker")
+    T.assert(duoItem ~= nil and duoItem.cost == 4, "tutorial shop missing discounted The Duo")
+
+    -- 8. Buy Jolly Joker -> Step 8 (Order of Power) + bonus gift Joker granted!
+    clickHitbox("shop_buy_item", "si_tut_jolly")
+    T.eq(liveApp.tutorial.stepIndex, 8)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "owl_order")
+    T.eq(#liveApp.state.jokers, 2, "expected gift Joker so player sees 2 Jokers side-by-side")
+    T.eq(liveApp.state.jokers[1].defId, "jolly_joker")
+    T.eq(liveApp.state.jokers[2].defId, "the_duo")
+
+    -- 9. Click NEXT -> Step 9 (Leave Shop)
+    clickHitbox("tutorial_next")
+    T.eq(liveApp.tutorial.stepIndex, 9)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "owl_leave")
+
+    -- 10. Click Next Round -> Step 10 (Kronos Boss & Skip Tags)
+    clickHitbox("shop_next_round")
+    T.eq(liveApp.state.phase, "blind_select")
+    T.eq(liveApp.tutorial.stepIndex, 10)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "sphinx_mastery")
+
+    -- 11. Click NEXT -> Step 11 (Graduation) -> Click ONWARD!
+    clickHitbox("tutorial_next")
+    T.eq(liveApp.tutorial.stepIndex, 11)
+    T.eq(Tutorial.getCurrentStep(liveApp).id, "graduate")
+    clickHitbox("tutorial_finish")
+    T.eq(liveApp.tutorial, nil)
+    T.eq(liveApp.settings.tutorialCompleted, true)
+    T.eq(#liveApp.state.jokers, 2, "player keeps starter Jokers after graduating")
+
+    -- Verify Mythic Guide tab in Run Info modal renders cleanly with balanced push/pop
+    clickHitbox("btn_run_info")
+    T.eq(liveApp.modal, "run_info")
+    clickHitbox("run_info_tab", "guide")
+    T.eq(liveApp.runInfoTab, "guide")
+    for _ = 1, 5 do frame(0.05) end
+    clickHitbox("modal_close")
+    T.eq(liveApp.modal, nil)
+
+    -- Bonus: verify beating blind on hand 1 auto-skips Trial 2 straight to Trial 3, and SKIP PATH works
+    liveApp.screen = "menu"
+    frame()
+    clickHitbox("menu_learn")
+    clickHitbox("blind_select", "small")
+    for _ = 1, 15 do frame(0.05) end
+    liveApp.state.roundTarget = 10
+    clickHitbox("hand_card", liveApp.state.hand[1].id)
+    clickHitbox("hand_card", liveApp.state.hand[2].id)
+    clickHitbox("btn_play_hand")
+    guard = 0
+    while liveApp.state.phase == "scoring" and guard < 40 do
+        love.keypressed("space")
+        frame(0.05)
+        guard = guard + 1
+    end
+    T.eq(liveApp.tutorial.stepIndex, 6, "beating blind on hand 1 should skip Trial 2 to Trial 3 cashout")
+    clickHitbox("tutorial_skip")
+    T.eq(liveApp.tutorial, nil)
+end)
+
 T.test("love.quit cleans up safely", function()
     love.quit()
     T.assert(fsStore["save_settings.lua"] ~= nil)

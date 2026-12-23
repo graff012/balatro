@@ -8,6 +8,7 @@ local stateMod = require("src.engine.state")
 local Shaders = require("src.gfx.shaders")
 local UI = require("src.gfx.ui_widgets")
 local CardRenderer = require("src.gfx.card_renderer")
+local Tutorial = require("src.game.tutorial")
 
 local Renderer = {}
 
@@ -347,7 +348,7 @@ local function drawMainMenu(lg, app)
     })
 
     -- Bottom chunky button bar
-    local barW = app.hasSave and 760 or 548
+    local barW = app.hasSave and 904 or 692
     local barX = cx - barW * 0.5
     local barY = 556
     UI.drawPanel(barX, barY, barW, 96, { 0.09, 0.12, 0.14, 0.88 }, { 0.30, 0.36, 0.42, 0.85 }, 16, 6)
@@ -356,33 +357,46 @@ local function drawMainMenu(lg, app)
     local by = barY + 17
     local bh = 62
 
-    local playRect = { x = bx, y = by, w = 200, h = bh }
+    local playRect = { x = bx, y = by, w = 188, h = bh }
     UI.drawButton(playRect, "PLAY", { color = UI.COLORS.blue, fontSize = 24, mouseX = app.mouseX, mouseY = app.mouseY })
     app:addHitbox({ kind = "menu_play", id = "play", rect = playRect, priority = 10 })
-    bx = bx + 216
+    bx = bx + 202
 
     if app.hasSave then
         local sp = app.savePreview
         local sub = sp and (sp.deckName .. " • Ante " .. tostring(sp.ante)) or "Saved Run"
-        local contRect = { x = bx, y = by, w = 216, h = bh }
+        local contRect = { x = bx, y = by, w = 198, h = bh }
         UI.drawButton(contRect, "CONTINUE", {
             color = UI.COLORS.green,
-            fontSize = 20,
+            fontSize = 19,
             subtitle = sub,
             subColor = { 0.95, 0.96, 0.82, 1 },
             mouseX = app.mouseX,
             mouseY = app.mouseY,
         })
         app:addHitbox({ kind = "menu_continue", id = "continue", rect = contRect, priority = 10 })
-        bx = bx + 232
+        bx = bx + 212
     end
 
-    local optRect = { x = bx, y = by, w = 152, h = bh }
+    local learnDone = app.settings and app.settings.tutorialCompleted
+    local learnRect = { x = bx, y = by, w = 152, h = bh }
+    UI.drawButton(learnRect, "LEARN", {
+        color = UI.COLORS.purple,
+        borderColor = UI.COLORS.gold,
+        fontSize = 19,
+        badge = learnDone and "DONE" or "NEW!",
+        mouseX = app.mouseX,
+        mouseY = app.mouseY,
+    })
+    app:addHitbox({ kind = "menu_learn", id = "learn", rect = learnRect, priority = 10 })
+    bx = bx + 166
+
+    local optRect = { x = bx, y = by, w = 148, h = bh }
     UI.drawButton(optRect, "OPTIONS", { color = UI.COLORS.orange, fontSize = 18, mouseX = app.mouseX, mouseY = app.mouseY })
     app:addHitbox({ kind = "menu_options", id = "options", rect = optRect, priority = 10 })
-    bx = bx + 168
+    bx = bx + 162
 
-    local quitRect = { x = bx, y = by, w = 128, h = bh }
+    local quitRect = { x = bx, y = by, w = 122, h = bh }
     UI.drawButton(quitRect, "QUIT", { color = UI.COLORS.red, fontSize = 18, mouseX = app.mouseX, mouseY = app.mouseY })
     app:addHitbox({ kind = "menu_quit", id = "quit", rect = quitRect, priority = 10 })
 end
@@ -1681,8 +1695,9 @@ local function drawRunInfoModal(lg, app, st)
     local mx, my = drawModalBackdrop(lg, app, mw, mh)
     UI.drawPanel(mx, my, mw, mh, { 0.11, 0.14, 0.17, 0.98 }, UI.COLORS.red, 16, 7)
 
-    local tab1 = { x = mx + 30, y = my + 18, w = 180, h = 40 }
-    local tab2 = { x = mx + 220, y = my + 18, w = 180, h = 40 }
+    local tab1 = { x = mx + 26, y = my + 18, w = 178, h = 40 }
+    local tab2 = { x = mx + 214, y = my + 18, w = 192, h = 40 }
+    local tab3 = { x = mx + 416, y = my + 18, w = 178, h = 40 }
     UI.drawButton(tab1, "Poker Hands", {
         color = UI.COLORS.blue,
         active = (app.runInfoTab == "hands"),
@@ -1699,14 +1714,26 @@ local function drawRunInfoModal(lg, app, st)
         mouseX = app.mouseX,
         mouseY = app.mouseY,
     })
+    UI.drawButton(tab3, "Mythic Guide", {
+        color = UI.COLORS.purple,
+        borderColor = (app.runInfoTab == "guide") and UI.COLORS.gold or nil,
+        active = (app.runInfoTab == "guide"),
+        fontSize = 14,
+        shadowOffset = 3,
+        mouseX = app.mouseX,
+        mouseY = app.mouseY,
+    })
     app:addHitbox({ kind = "run_info_tab", id = "hands", rect = tab1, priority = 100 })
     app:addHitbox({ kind = "run_info_tab", id = "blinds", rect = tab2, priority = 100 })
+    app:addHitbox({ kind = "run_info_tab", id = "guide", rect = tab3, priority = 100 })
 
     local closeRect = { x = mx + mw - 50, y = my + 18, w = 34, h = 34 }
     UI.drawButton(closeRect, "X", { color = UI.COLORS.red, fontSize = 15, shadowOffset = 3, mouseX = app.mouseX, mouseY = app.mouseY })
     app:addHitbox({ kind = "modal_close", id = "close", rect = closeRect, priority = 100 })
 
-    if app.runInfoTab == "hands" then
+    if app.runInfoTab == "guide" then
+        Tutorial.drawMythicGuide(lg, app, mx, my, mw, mh)
+    elseif app.runInfoTab == "hands" then
         local ry = my + 74
         local rowH = 38
         for _, hType in ipairs(constants.HAND_ORDER) do
@@ -1939,8 +1966,17 @@ local function drawOptionsModal(lg, app)
         app:addHitbox({ kind = "opt_new_run", id = "new_run", rect = r2, priority = 100 })
         app:addHitbox({ kind = "opt_main_menu", id = "main_menu", rect = r3, priority = 100 })
     else
-        local r1 = { x = mx + mw * 0.5 - 100, y = by, w = 200, h = 50 }
+        local rLearn = { x = mx + 38, y = by, w = 264, h = 50 }
+        local r1 = { x = mx + 322, y = by, w = 200, h = 50 }
+        UI.drawButton(rLearn, "REPLAY MYTHIC TUTORIAL", {
+            color = UI.COLORS.purple,
+            borderColor = UI.COLORS.gold,
+            fontSize = 13,
+            mouseX = app.mouseX,
+            mouseY = app.mouseY,
+        })
         UI.drawButton(r1, "DONE", { color = UI.COLORS.green, fontSize = 18, mouseX = app.mouseX, mouseY = app.mouseY })
+        app:addHitbox({ kind = "opt_learn", id = "learn", rect = rLearn, priority = 100 })
         app:addHitbox({ kind = "modal_close", id = "done", rect = r1, priority = 100 })
     end
 end
@@ -1991,6 +2027,11 @@ function Renderer.draw(app, skipBackground)
     -- Floating score popups & confetti sparks
     app.juice:draw()
     lg.pop()
+
+    -- Interactive Mythic Trials Tutorial overlay (above gameplay, below modals)
+    if app.tutorial and app.tutorial.active and not app.modal then
+        Tutorial.drawOverlay(lg, app)
+    end
 
     -- Modals render cleanly above scene without shake
     if app.modal == "deck_select" then
