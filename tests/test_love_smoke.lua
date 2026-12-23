@@ -790,6 +790,41 @@ T.test("Mythic Trials Learning Path (all 5 mentors / 11 steps) & Mythic Guide ta
     T.eq(liveApp.tutorial.stepIndex, 6, "beating blind on hand 1 should skip Trial 2 to Trial 3 cashout")
     clickHitbox("tutorial_skip")
     T.eq(liveApp.tutorial, nil)
+
+    -- Regression: UTF-8 safe typewriter prefix never splits multi-byte characters (e.g. — or ×)
+    local function isValidUTF8(s)
+        local i, n = 1, #s
+        while i <= n do
+            local b = s:byte(i)
+            if b < 0x80 then
+                i = i + 1
+            elseif b >= 0xC2 and b < 0xE0 then
+                if i + 1 > n then return false end
+                local b2 = s:byte(i + 1)
+                if b2 < 0x80 or b2 >= 0xC0 then return false end
+                i = i + 2
+            elseif b >= 0xE0 and b < 0xF0 then
+                if i + 2 > n then return false end
+                local b2, b3 = s:byte(i + 1), s:byte(i + 2)
+                if b2 < 0x80 or b2 >= 0xC0 or b3 < 0x80 or b3 >= 0xC0 then return false end
+                i = i + 3
+            elseif b >= 0xF0 and b <= 0xF4 then
+                if i + 3 > n then return false end
+                local b2, b3, b4 = s:byte(i + 1), s:byte(i + 2), s:byte(i + 3)
+                if b2 < 0x80 or b2 >= 0xC0 or b3 < 0x80 or b3 >= 0xC0 or b4 < 0x80 or b4 >= 0xC0 then return false end
+                i = i + 4
+            else
+                return false
+            end
+        end
+        return true
+    end
+    for _, step in ipairs(Tutorial.STEPS) do
+        for k = 0, #step.text + 2 do
+            local pref = Tutorial.utf8Prefix(step.text, k)
+            T.assert(isValidUTF8(pref), "Invalid UTF-8 prefix at step=" .. step.id .. " k=" .. tostring(k))
+        end
+    end
 end)
 
 T.test("love.quit cleans up safely", function()

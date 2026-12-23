@@ -806,6 +806,30 @@ function Tutorial.onEvent(app, eventName)
     end
 end
 
+local function utf8Prefix(s, maxChars)
+    if not s or maxChars <= 0 then return "" end
+    local len = #s
+    local i = 1
+    local count = 0
+    while i <= len and count < maxChars do
+        local b = s:byte(i)
+        if b < 0x80 then
+            i = i + 1
+        elseif b < 0xE0 then
+            i = i + 2
+        elseif b < 0xF0 then
+            i = i + 3
+        else
+            i = i + 4
+        end
+        count = count + 1
+    end
+    if i - 1 >= len then return s end
+    return s:sub(1, i - 1)
+end
+
+Tutorial.utf8Prefix = utf8Prefix
+
 -- ===================== OVERLAY RENDERING =====================
 local function drawSpotlightFrame(lg, rect, time)
     if not rect then return end
@@ -893,10 +917,10 @@ function Tutorial.drawOverlay(lg, app)
         app:addHitbox({ kind = "tutorial_skip", id = "skip", rect = skipRect, priority = 85 })
     end
 
-    -- Typewriter dialogue reveal (fast & snappy!)
+    -- Typewriter dialogue reveal (UTF-8 safe so multi-byte glyphs like — or × are never split!)
     local fullText = step.text or ""
-    local chars = math_min(#fullText, math_floor((tut.typeTimer or 0) * 115) + 12)
-    local shownText = fullText:sub(1, chars)
+    local chars = math_floor((tut.typeTimer or 0) * 115) + 12
+    local shownText = utf8Prefix(fullText, chars)
 
     local isTall = (step.bubblePos == "left" or step.bubblePos == "center")
     if isTall then
