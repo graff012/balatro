@@ -1,0 +1,5 @@
+*.love
+*.luac
+.DS_Store
+*.local
+save_*.lua
