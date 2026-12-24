@@ -71,8 +71,9 @@ Tutorial.STEPS = {
         trial = 1,
         creature = "imp",
         mentorName = "Jimbo the Imp",
-        title = "Trial 1: Enter the Blind",
-        text = "Welcome to the Mythic Trials! Every Ante has 3 Blinds (Small, Big, Boss) with a target score to beat. Click SELECT on the Small Blind to begin!",
+        title = "Trial 1: The Goal (8 Stages)",
+        text = "Welcome! Balatro is a solo score-building game across 8 stages (Antes). Each stage has 3 Blinds (Small, Big, Boss) — beat the target score before running out of Hands!",
+        formula = "Goal: Beat 300 pts in 4 Hands (Clear 8 Antes to win!)",
         objective = "Click SELECT on the Small Blind",
         spotlight = { x = 326, y = 234, w = 254, h = 62 },
         bubblePos = "bottom",
@@ -84,8 +85,9 @@ Tutorial.STEPS = {
         trial = 1,
         creature = "imp",
         mentorName = "Jimbo the Imp",
-        title = "Trial 1: Build a Hand",
-        text = "I dealt you a blessed opening hand! Click 2 to 5 cards — try matching ranks for a Pair or matching suits for a Flush. Watch the preview light up!",
+        title = "Trial 1: Build a Poker Hand",
+        text = "Pick 1-5 cards that match: a Pair (2 same rank like K+K), Two Pair, Straight (5 in a row), or Flush (5 same suit). Only scoring cards add chips! Press Tab anytime for pictures.",
+        formula = "Card Chips: 2-10 = number  |  J/Q/K = 10  |  Ace = 11",
         objective = "Select 2 to 5 cards from your hand",
         spotlight = { x = 340, y = 414, w = 770, h = 180 },
         bubblePos = "top",
@@ -97,8 +99,9 @@ Tutorial.STEPS = {
         trial = 1,
         creature = "imp",
         mentorName = "Jimbo the Imp",
-        title = "Trial 1: Chips × Mult",
-        text = "Every scoring card adds to CHIPS (blue), then multiplies by MULT (red)! Press Play Hand (or Space) to unleash your first combo.",
+        title = "Trial 1: Blue CHIPS × Red MULT",
+        text = "Every hand scores CHIPS (blue) × MULT (red)! Example: Pair of Kings = 10 base + 10 + 10 = 30 Chips × 2 Mult = 60 pts. A 5-card Flush can hit 280+ in one play!",
+        formula = "Pair of Kings: (10 + 10 + 10) × 2 = 60 pts",
         objective = "Click Play Hand (or press Space)",
         spotlight = { x = 360, y = 612, w = 232, h = 80 },
         extraSpotlight = { x = 22, y = 264, w = 244, h = 148 },
@@ -113,9 +116,10 @@ Tutorial.STEPS = {
         trial = 2,
         creature = "kitsune",
         mentorName = "Sora the Kitsune",
-        title = "Trial 2: Sort & Discard",
-        text = "Don't settle for weak hands! Press Suit (S) to spot flushes, select cards you don't need, then click Discard (D) to conjure fresh ones!",
-        objective = "Select 1–5 cards and click Discard",
+        title = "Trial 2: Hunt Flushes with Discard",
+        text = "Beginner Secret: Go for Flushes early! Click Suit (S) to group suits. If you have 3-4 cards of one suit, select the other cards and click Discard (D) to draw fresh ones!",
+        formula = "5 Same Suit = Flush (35 Chips × 4 Mult + card values!)",
+        objective = "Select 1-5 cards and click Discard",
         spotlight = { x = 598, y = 612, w = 456, h = 80 },
         bubblePos = "top",
         waitFor = "discard",
@@ -127,7 +131,8 @@ Tutorial.STEPS = {
         creature = "kitsune",
         mentorName = "Sora the Kitsune",
         title = "Trial 2: Beat the Target",
-        text = "Swift as foxfire! Now play Pairs, Flushes, or Straights until your Round Score reaches the Small Blind target.",
+        text = "Swift as foxfire! Keep playing Pairs, Two Pairs, Straights, or Flushes until your Round Score reaches 300 before your Hands hit 0.",
+        formula = "Tip: Press Tab -> Mythic Guide to see all poker hands",
         objective = "Beat the Small Blind target score",
         spotlight = { x = 22, y = 172, w = 244, h = 88 },
         bubblePos = "top",
@@ -141,8 +146,9 @@ Tutorial.STEPS = {
         trial = 3,
         creature = "dragon",
         mentorName = "Bramble the Hoard Wyrm",
-        title = "Trial 3: Dragon's Hoard",
-        text = "Victory! Remember the Hoard Rule: every $5 you save earns +$1 free interest each round (up to +$5 at $25!). Click CASH OUT!",
+        title = "Trial 3: Dragon's Hoard ($25 Rule)",
+        text = "Victory! Every $5 in your pocket pays +$1 FREE interest after every round (up to +$5 at $25). Building your bankroll early lets you buy way more Jokers later!",
+        formula = "Hold $25 = +$5 FREE interest after every round!",
         objective = "Click CASH OUT to claim your gold",
         spotlight = { x = 566, y = 218, w = 422, h = 76 },
         bubblePos = "bottom",
@@ -156,8 +162,9 @@ Tutorial.STEPS = {
         trial = 4,
         creature = "owl",
         mentorName = "Vesper the Astral Owl",
-        title = "Trial 4: The Astral Shop",
-        text = "Jokers bend the rules, Planets level up poker hands forever, and Tarots transform cards! I stocked two starter Jokers — click BUY on one!",
+        title = "Trial 4: How You Reach 50,000+",
+        text = "Normal hands score ~200, but Ante 8 needs 50,000+! Shop upgrades make scores explode: Jokers (top bar), Planets (level up hands), Tarots (upgrade deck cards).",
+        formula = "Best Team: 1 +Chips  +  1-2 +Mult  +  1-2 ×Mult Jokers",
         objective = "Click BUY on a Joker in the shop",
         spotlight = { x = 534, y = 234, w = 720, h = 234 },
         bubblePos = "bottom",
@@ -169,8 +176,9 @@ Tutorial.STEPS = {
         trial = 4,
         creature = "owl",
         mentorName = "Vesper the Astral Owl",
-        title = "Trial 4: Order of Power",
-        text = "My Golden Law of Math: Drag Jokers left-to-right! Always put +Mult Jokers on the LEFT and ×Mult Jokers on the RIGHT so multiplication boosts the bigger number!",
+        title = "Trial 4: Drag Jokers Left -> Right!",
+        text = "Jokers trigger LEFT to RIGHT! Always drag +Mult Jokers to the LEFT and ×Mult Jokers to the RIGHT so multiplication multiplies the bigger number!",
+        formula = "RIGHT: (4+15)×3 = 57   vs   WRONG: (4×3)+15 = 27",
         objective = "Check out your 2 Jokers, then click NEXT",
         spotlight = { x = 286, y = 10, w = 654, h = 152 },
         bubblePos = "bottom",
@@ -182,8 +190,9 @@ Tutorial.STEPS = {
         trial = 4,
         creature = "owl",
         mentorName = "Vesper the Astral Owl",
-        title = "Trial 4: On to Big Blind",
-        text = "Browse Vouchers & Booster Packs anytime you have spare gold. When you're ready to test your new synergy, click Next Round!",
+        title = "Trial 4: Planets, Tarots & Packs",
+        text = "Planets permanently buff a hand (Jupiter buffs Flush), Tarots change suits or add Glass (×2) / Mult (+4), and Vouchers give permanent perks. Click Next Round when ready!",
+        formula = "Try dragging your 2 Jokers up top before leaving!",
         objective = "Click Next Round to continue",
         spotlight = { x = 298, y = 232, w = 226, h = 104 },
         bubblePos = "bottom",
@@ -197,8 +206,9 @@ Tutorial.STEPS = {
         trial = 5,
         creature = "sphinx",
         mentorName = "Kronos the Sphinx",
-        title = "Trial 5: Tags & Bosses",
-        text = "Two final secrets: Skip Small or Big Blinds to earn mythic Tags, while Boss Blinds twist the rules! Press Tab anytime to open the Mythic Guide.",
+        title = "Trial 5: Tags & Boss Twists",
+        text = "Two final secrets: Skip Small or Big Blinds to grab mythic Tags, while Boss Blinds twist the rules (like debuffing a suit or forcing 5 cards). Press Tab anytime for the Guide!",
+        formula = "Tab -> Mythic Guide shows hand pictures & rules",
         objective = "Read Kronos's wisdom, then click NEXT",
         spotlight = { x = 620, y = 178, w = 636, h = 516 },
         bubblePos = "left",
@@ -211,7 +221,8 @@ Tutorial.STEPS = {
         creature = "sphinx",
         mentorName = "Kronos the Sphinx",
         title = "MYTHIC INITIATE!",
-        text = "You conquered all 5 Mythic Trials! Keep playing this run with your starter gold & Jokers, or start a fresh run from the Main Menu anytime.",
+        text = "You conquered all 5 Trials! Remember: hunt Flushes early, save $25 for free interest, and stack +Chips -> +Mult -> ×Mult Jokers left-to-right to crush Ante 8!",
+        formula = "Keep playing this run with your starter gold & Jokers!",
         objective = "Click ONWARD! to claim your crest",
         spotlight = nil,
         bubblePos = "center",
@@ -878,21 +889,21 @@ function Tutorial.drawOverlay(lg, app)
     end
 
     -- Compute speech bubble position safely away from spotlight
-    local bw, bh = 590, 186
-    local bx, by = (VW - bw) * 0.5, 22
+    local bw, bh = 650, 214
+    local bx, by = (VW - bw) * 0.5, 18
     if step.bubblePos == "bottom" then
-        by = VH - bh - 26
+        by = VH - bh - 18
         if step.spotlight and step.spotlight.x >= 500 then
-            bx = math_max(288, math_min(VW - bw - 28, (VW - bw) * 0.5 + 80))
+            bx = math_max(288, math_min(VW - bw - 22, (VW - bw) * 0.5 + 70))
         end
     elseif step.bubblePos == "top" then
-        by = 20
-        bx = math_max(286, math_min(VW - bw - 24, 380))
+        by = 16
+        bx = math_max(286, math_min(VW - bw - 22, 355))
     elseif step.bubblePos == "left" then
-        bw, bh = 316, 304
-        bx, by = 290, 214
+        bw, bh = 318, 344
+        bx, by = 288, 194
     else -- "center" graduation card!
-        bw, bh = 620, 290
+        bw, bh = 650, 326
         bx, by = (VW - bw) * 0.5, (VH - bh) * 0.5
     end
 
@@ -940,31 +951,41 @@ function Tutorial.drawOverlay(lg, app)
         local bf = UI.getFont(13, false)
         lg.setFont(bf)
         local _, lines = bf:getWrap(shownText, bw - 36)
-        local ty = titleY + ((step.bubblePos == "center") and 32 or 24)
+        local ty = titleY + ((step.bubblePos == "center") and 30 or 22)
         for i = 1, math_min(4, #lines) do
             lg.setColor(UI.COLORS.cream[1], UI.COLORS.cream[2], UI.COLORS.cream[3], 1)
             local lw = bf:getWidth(lines[i])
             lg.print(lines[i], bx + (bw - lw) * 0.5, ty + (i - 1) * 18)
         end
+        if step.formula then
+            UI.drawPill(bx + 18, by + bh - 84, bw - 36, 24, step.formula, { 0.06, 0.08, 0.13, 0.95 }, UI.COLORS.gold, 11, {
+                borderColor = { 0.42, 0.48, 0.56, 0.7 },
+            })
+        end
     else
-        -- Horizontal speech bubble: creature portrait on left, crisp text on right
-        Tutorial.drawCreature(step.creature, bx + 68, by + 110, 96, t)
+        -- Horizontal speech bubble: creature portrait on left, crisp text + concrete formula pill on right
+        Tutorial.drawCreature(step.creature, bx + 68, by + 122, 98, t)
 
         local tx = bx + 132
         local tw = bw - 150
-        local tf = UI.getFont(18, true)
+        local tf = UI.getFont(17, true)
         lg.setFont(tf)
         lg.setColor(0, 0, 0, 0.5)
-        lg.print(step.title, tx, by + 48)
-        lg.setColor(info.accent[1], info.accent[2], info.accent[3], 1)
         lg.print(step.title, tx, by + 46)
+        lg.setColor(info.accent[1], info.accent[2], info.accent[3], 1)
+        lg.print(step.title, tx, by + 44)
 
-        local bf = UI.getFont(14, false)
+        local bf = UI.getFont(13, false)
         lg.setFont(bf)
         local _, lines = bf:getWrap(shownText, tw)
         for i = 1, math_min(3, #lines) do
             lg.setColor(UI.COLORS.cream[1], UI.COLORS.cream[2], UI.COLORS.cream[3], 1)
-            lg.print(lines[i], tx, by + 72 + (i - 1) * 20)
+            lg.print(lines[i], tx, by + 68 + (i - 1) * 19)
+        end
+        if step.formula then
+            UI.drawPill(tx, by + 132, tw, 24, step.formula, { 0.06, 0.08, 0.13, 0.95 }, UI.COLORS.gold, 11, {
+                borderColor = { 0.42, 0.48, 0.56, 0.7 },
+            })
         end
     end
 
@@ -1008,11 +1029,14 @@ function Tutorial.drawMythicGuide(lg, app, mx, my, mw, mh)
     local padX = 24
     local innerW = mw - padX * 2
 
-    -- Section 1 header: Poker Hands Visual Cheat Sheet
+    -- Section 1 header: Poker Hands Visual Cheat Sheet + Card Value legend
     local hdrF = UI.getFont(14, true)
     lg.setFont(hdrF)
     lg.setColor(UI.COLORS.gold[1], UI.COLORS.gold[2], UI.COLORS.gold[3], 1)
-    lg.print("POKER HANDS CHEAT SHEET  (Mini Card Examples)", mx + padX, my + 70)
+    lg.print("POKER HANDS CHEAT SHEET", mx + padX, my + 70)
+    UI.drawPill(mx + 266, my + 66, mw - 266 - padX, 22, "Score = CHIPS × MULT  |  2-10 = face, J/Q/K = 10, Ace = 11", { 0.08, 0.11, 0.16, 0.94 }, UI.COLORS.cream, 11, {
+        borderColor = { 0.32, 0.40, 0.50, 0.8 },
+    })
 
     local cols = 2
     local gapX = 12
